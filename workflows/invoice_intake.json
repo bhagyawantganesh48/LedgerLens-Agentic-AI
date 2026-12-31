@@ -1,0 +1,8 @@
+{
+  "name": "LedgerLens - Invoice Intake",
+  "nodes": [
+    {"parameters":{"path":"ledgerlens/invoice-intake","httpMethod":"POST","responseMode":"lastNode"},"id":"webhook-intake","name":"Invoice Intake Webhook","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[240,300]},
+    {"parameters":{"jsCode":"const body = $input.first().json;\nif (!body || !body.file_url) throw new Error('Expected file_url');\nreturn [{json:{...body, received_at:new Date().toISOString(), review_required:true}}];"},"id":"validate-payload","name":"Validate Intake Payload","type":"n8n-nodes-base.code","typeVersion":2,"position":[460,300]},
+    {"parameters":{"respondWith":"json","responseBody":"={{ { ok: true, message: 'Queued for LedgerLens processing', review_required: true } }}"},"id":"ack","name":"Acknowledge Queue","type":"n8n-nodes-base.respondToWebhook","typeVersion":1.1,"position":[680,300]}
+  ], "connections":{"Invoice Intake Webhook":{"main":[[{"node":"Validate Intake Payload","type":"main","index":0}]]},"Validate Intake Payload":{"main":[[{"node":"Acknowledge Queue","type":"main","index":0}]]}},"active":false,"settings":{"executionOrder":"v1"},"versionId":"ledgerlens-intake-v1","meta":{"templateCredsSetupCompleted":false},"tags":[]
+}
